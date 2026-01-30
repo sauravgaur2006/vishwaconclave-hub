@@ -1,19 +1,52 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Globe, Users, Calendar } from "lucide-react";
+import { ArrowRight, Globe, Users, Calendar, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ParticleField from "./ParticleField";
+import GradientOrbs from "./GradientOrbs";
 
 const Hero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background gradient */}
-      <div 
-        className="absolute inset-0 opacity-60"
-        style={{ background: 'var(--gradient-hero)' }}
-      />
+      {/* Animated mesh gradient background */}
+      <div className="absolute inset-0">
+        <div 
+          className="absolute inset-0"
+          style={{ 
+            background: `
+              radial-gradient(ellipse 80% 50% at 50% -20%, hsla(262, 83%, 58%, 0.15) 0%, transparent 50%),
+              radial-gradient(ellipse 60% 40% at 100% 50%, hsla(45, 100%, 58%, 0.1) 0%, transparent 50%),
+              radial-gradient(ellipse 60% 40% at 0% 80%, hsla(262, 83%, 58%, 0.08) 0%, transparent 50%),
+              linear-gradient(180deg, hsl(222 47% 5%) 0%, hsl(222 47% 8%) 50%, hsl(222 47% 6%) 100%)
+            ` 
+          }}
+        />
+      </div>
+
+      {/* Animated gradient orbs */}
+      <GradientOrbs />
       
-      {/* Animated orbs */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/10 blur-3xl animate-float" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-accent/10 blur-3xl animate-float" style={{ animationDelay: '-3s' }} />
+      {/* Particle field */}
+      <ParticleField />
+
+      {/* Grid overlay */}
+      <div 
+        className="absolute inset-0 opacity-[0.03]"
+        style={{
+          backgroundImage: `
+            linear-gradient(hsla(45, 100%, 58%, 0.3) 1px, transparent 1px),
+            linear-gradient(90deg, hsla(45, 100%, 58%, 0.3) 1px, transparent 1px)
+          `,
+          backgroundSize: '60px 60px'
+        }}
+      />
+
+      {/* Scanline effect */}
+      <div 
+        className="absolute inset-0 pointer-events-none opacity-[0.02]"
+        style={{
+          background: 'repeating-linear-gradient(0deg, transparent, transparent 2px, hsla(0, 0%, 0%, 0.1) 2px, hsla(0, 0%, 0%, 0.1) 4px)'
+        }}
+      />
       
       <div className="container relative z-10 px-4 py-20">
         <motion.div
@@ -27,10 +60,11 @@ const Hero = () => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.2 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 mb-8"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-gradient-to-r from-primary/20 via-primary/10 to-accent/20 backdrop-blur-sm mb-8"
           >
-            <Globe className="w-4 h-4 text-primary" />
+            <Sparkles className="w-4 h-4 text-primary animate-pulse" />
             <span className="text-sm font-medium text-primary">VIT Pune's Premier Club</span>
+            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
           </motion.div>
 
           {/* Main heading */}
@@ -93,8 +127,24 @@ const Hero = () => {
         </motion.div>
       </div>
 
-      {/* Bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
+      {/* Bottom fade with glow */}
+      <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-background via-background/80 to-transparent" />
+      
+      {/* Animated bottom glow line */}
+      <motion.div 
+        className="absolute bottom-0 left-0 right-0 h-px"
+        style={{
+          background: 'linear-gradient(90deg, transparent, hsl(45 100% 58% / 0.5), hsl(262 83% 58% / 0.5), transparent)'
+        }}
+        animate={{
+          opacity: [0.3, 0.8, 0.3],
+        }}
+        transition={{
+          duration: 3,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      />
     </section>
   );
 };
