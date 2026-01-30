@@ -5,10 +5,12 @@ import Events from "@/components/Events";
 import Team from "@/components/Team";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import MouseSpotlight from "@/components/MouseSpotlight";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      <MouseSpotlight />
       <Navbar />
       <Hero />
       <About />
