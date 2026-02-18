@@ -1,9 +1,42 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Mail, Instagram, Linkedin, Twitter } from "lucide-react";
+import { ArrowRight, Mail, Instagram, Linkedin, Twitter, Loader2, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 const Contact = () => {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const { toast } = useToast();
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast({ title: "Invalid email", description: "Please enter a valid email address.", variant: "destructive" });
+      return;
+    }
+    setLoading(true);
+    try {
+      const { error } = await supabase.from("subscribers").insert({ email: email.trim().toLowerCase() });
+      if (error) {
+        if (error.code === "23505") {
+          toast({ title: "Already subscribed!", description: "This email is already in our list." });
+        } else throw error;
+      } else {
+        toast({ title: "Subscribed!", description: "Welcome to the VishwaConclave community!" });
+      }
+      setSubscribed(true);
+      setEmail("");
+    } catch {
+      toast({ title: "Error", description: "Something went wrong. Please try again.", variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <section id="contact" className="py-24 relative overflow-hidden">
       {/* Background glow */}
@@ -26,7 +59,8 @@ const Contact = () => {
           </p>
 
           {/* Newsletter form */}
-          <motion.div
+          <motion.form
+            onSubmit={handleSubscribe}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -35,14 +69,16 @@ const Contact = () => {
           >
             <Input 
               type="email" 
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email" 
               className="flex-1 h-12 bg-secondary border-muted-foreground/20 focus:border-primary"
+              disabled={loading}
             />
-            <Button size="lg" className="group h-12">
-              Subscribe
-              <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <Button size="lg" type="submit" className="group h-12" disabled={loading}>
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : subscribed ? <><CheckCircle className="mr-2 w-4 h-4" /> Subscribed</> : <>Subscribe <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" /></>}
             </Button>
-          </motion.div>
+          </motion.form>
 
           {/* Social links */}
           <motion.div
